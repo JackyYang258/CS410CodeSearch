@@ -1,0 +1,6 @@
+datasets==5.0.1
+matplotlib==3.10.9
+numpy==2.2.6
+pytest==9.2.0
+rank-bm25==0.2.2
+sentence-transformers==6.1.0
