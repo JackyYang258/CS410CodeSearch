@@ -18,6 +18,12 @@ hybrid for all 24 combinations. Weighted fusion gives the dense ranking a weight
 in reciprocal rank fusion, so `w = 0.5` is the unweighted fusion of the main evaluation. Each stage picks the
 setting with the highest mean file MRR on the dev set, and the default wins ties.
 
+We select by file MRR because it uses the whole ranking, so it separates settings better than Recall@5 on a small
+set. The choice of metric matters: selecting BM25 by File Recall@5 would pick `k1 = 0.9`, `b = 1.0` instead. The
+values in the grid were fixed before any run and are centred on the defaults. The dense weights are the exception:
+we tried three above 0.5 and two below, because the failure analysis of the main results suggested that BM25 pulls
+good dense results down.
+
 At the default settings, `methods.py` gives exactly the same scores as `codeloc.retrieve`. The tests check
 this against `rank_bm25` and against `codeloc`'s hybrid.
 
@@ -38,40 +44,65 @@ Full tables are in [results/dev_summary.md](results/dev_summary.md) and
 **Selected on the dev set:** BM25 with `k1 = 0.5`, `b = 0.5` and code blocks kept, and fusion with `k = 10` and a
 dense weight of 0.8.
 
-**Dev set.** The BM25 setting raises BM25's file MRR from 0.496 to 0.537 (+0.041, 95% CI +0.000 to +0.081).
-Stripping code blocks lowers file MRR in 14 of the 20 `k1` and `b` settings, including the best one, so the
-code in an issue tends to help BM25.
-The fusion grid is flat: all 24 settings fall between 0.600 and 0.634 file MRR. The selected one gains +0.025 over
-the default (-0.017 to +0.069) and loses 0.058 in Function Recall@10 (-0.103 to -0.018).
+In Tables 1 and 2, "default" means the settings of the main evaluation. "Tuned BM25 + default fusion" uses the
+selected BM25 with `k = 60` and weight 0.5.
 
-**Test set.** None of the dev gains carries over, and no tuned setting differs significantly from the default.
+**Table 1. Dev set** (122 instances, 120 for function metrics)
 
 | Method | File R@5 | File MRR | Func R@10 | Func MRR |
 | --- | --- | --- | --- | --- |
+| bm25, default | 0.713 | 0.496 | 0.505 | 0.385 |
+| bm25, tuned | 0.697 | 0.537 | 0.513 | 0.428 |
+| dense | 0.770 | 0.605 | 0.512 | 0.393 |
+| hybrid, default | 0.779 | 0.585 | 0.566 | 0.434 |
+| hybrid, tuned BM25 + default fusion | 0.787 | 0.609 | 0.611 | 0.467 |
+| hybrid, fully tuned | 0.787 | 0.634 | 0.553 | 0.433 |
+
+On the dev set, the tuned BM25 gains 0.041 file MRR over the default and the fully tuned hybrid gains 0.049. These
+numbers are in-sample: each tuned setting is the best of its grid on these same instances, so its gain is optimistic
+by construction. Table 2 is the out-of-sample check. Stripping code blocks lowers file MRR in 14 of the 20 `k1` and
+`b` settings, including the best one. The fusion grid is flat: all 24 settings fall between 0.600 and 0.634 file MRR.
+
+**Table 2. Test set** (48 instances, 47 for function metrics)
+
+| Method | File R@5 | File MRR | Func R@10 | Func MRR |
+| --- | --- | --- | --- | --- |
+| bm25, default | 0.583 | 0.412 | 0.390 | 0.183 |
+| bm25, tuned | 0.562 | 0.374 | 0.472 | 0.177 |
+| dense | 0.729 | 0.471 | 0.443 | 0.230 |
 | hybrid, default | 0.750 | 0.511 | 0.539 | 0.275 |
-| hybrid, tuned BM25 only | 0.771 | 0.545 | 0.571 | 0.301 |
+| hybrid, tuned BM25 + default fusion | 0.771 | 0.545 | 0.571 | 0.301 |
 | hybrid, fully tuned | 0.708 | 0.492 | 0.465 | 0.267 |
 
-Tuned BM25 alone drops from 0.412 to 0.374 file MRR (-0.107 to +0.025). Inside the hybrid it helps slightly
-(+0.034, -0.009 to +0.081). The full tuned hybrid is slightly worse than the default on every headline metric
-(file MRR -0.019, -0.071 to +0.038). The test repositories differ from the dev repositories, and the
-default parameters are close to the best values we tried, so the main results keep the defaults.
+None of the dev gains carries over, and no tuned setting differs significantly from the default. Paired differences
+in file MRR from the default, with 95% bootstrap intervals: the tuned BM25 alone -0.038 (-0.107 to +0.025), the tuned
+BM25 inside the default fusion +0.034 (-0.009 to +0.081), and the fully tuned hybrid -0.019 (-0.071 to +0.038). The
+fully tuned hybrid is slightly worse than the default on every metric. The main results therefore keep the defaults.
 
-**Does the dev ranking carry over?** [results/grid_comparison.md](results/grid_comparison.md) scores every setting
-on both sets. For BM25 the Spearman correlation of file MRR between dev and test is 0.50, and the setting ranked
-first on dev ranks 24th of 40 on test. For the fusion it is -0.39, and the default (`k = 60`, weight 0.5) is the best
-of the 24 settings on test while it ranks 21st on dev. The test numbers were not used to choose anything.
+**Table 3. Does the dev ranking carry over?** Each row is one grid, and "settings tried" is the number of
+parameter combinations in it (see [What is tuned](#what-is-tuned)). Within a grid, the settings are ranked by file
+MRR on each set, 1 being the best. The table gives the Spearman correlation between the dev and test rankings, and
+the ranks of two settings: the one chosen on dev, which ranks first there by definition, and the default. Every
+setting is scored on both sets in [results/grid_comparison.md](results/grid_comparison.md) and
+[results/fusion_default_bm25.md](results/fusion_default_bm25.md). The test numbers were not used to choose anything.
 
-**Fusion with the default BM25.** Stage 2 fixed BM25 at the tuned setting, so
-[results/fusion_default_bm25.md](results/fusion_default_bm25.md) runs the same 24 fusion settings with the default
-BM25 on both sets. Its `k = 60`, weight 0.5 cell reproduces the main hybrid exactly. With the default BM25, a dense
-weight of 0.3 is the worst in every row on both sets, so BM25 should not get the larger share. On dev, file MRR
-mostly rises with the dense weight and peaks at 0.7 or 0.8 in every row. On test it peaks at 0.6 to 0.7 for `k` of 30 or more, at 0.542 against 0.511
-for the default. The dev and test rankings correlate at 0.59, compared with -0.39 for the tuned BM25. The
-setting dev would choose (`k = 10`, weight 0.8) still scores below the default on test (0.493). So giving dense
-somewhat more weight than BM25 helped on both sets, while the extreme settings dev prefers did not carry over.
-The best weight also depends on the BM25 setting: with the tuned BM25 the test optimum is 0.5. The test optima
-quoted here were found by looking at the test set, and the gaps are about one or two issues out of 48.
+| Grid | Settings tried | Spearman, dev vs test | Dev choice: rank on dev | Dev choice: rank on test | Default: rank on dev | Default: rank on test |
+| --- | --- | --- | --- | --- | --- | --- |
+| BM25 alone | 40 | 0.50 | 1 | 24 | 23 | 5 |
+| Fusion, tuned BM25 | 24 | -0.39 | 1 | 22 | 21 | 1 |
+| Fusion, default BM25 | 24 | 0.59 | 1 | 19 | 15 | 12 |
+
+In all three grids the setting chosen on dev falls to the lower half on test, below the default. The defaults rank
+23rd, 21st and 15th on dev but 5th, 1st and 12th on test.
+
+**Fusion with the default BM25.** Stage 2 fixed BM25 at the tuned setting, so the last row of Table 3 repeats the
+fusion grid with the default BM25. Its `k = 60`, weight 0.5 cell reproduces the main hybrid exactly. A dense weight of
+0.3 is the worst in every row on both sets, so BM25 should not get the larger share. On dev, file MRR mostly rises
+with the dense weight and peaks at 0.7 or 0.8 in every row. On test it peaks at 0.6 to 0.7 for `k` of 30 or more, at
+0.542 against 0.511 for the default. So giving dense somewhat more weight than BM25 helped on both sets, while the
+extreme settings dev prefers did not carry over. The best weight also depends on the BM25 setting: with the tuned
+BM25 the test optimum is 0.5. These test optima were found by looking at the test set, and the gaps amount to one
+or two of the 48 issues.
 
 When we recomputed the untuned methods, pytest-5413 ranked its gold function one place lower than in
 `results/per_instance.jsonl`: 974th instead of 973rd for BM25, and 185th instead of 184th for hybrid. The
