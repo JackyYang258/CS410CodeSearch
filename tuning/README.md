@@ -91,14 +91,15 @@ On a flat surface, the setting that wins on 122 dev instances is partly chosen b
 repositories are not the test repositories. The two stages also interact: with the default BM25 the best test
 weight is 0.6 to 0.7, and with the tuned BM25 it is 0.5. Tuning BM25 first and the fusion second cannot capture this.
 
-**What holds on both sets.** Three patterns agree on dev and test, so they are the most reliable results of
-this experiment:
+**What holds on both sets.** Three patterns agree on dev and test. We noticed them after seeing the results,
+so they are observations rather than planned tests:
 
 - Keeping the code blocks in the BM25 query is better. Stripping them lowers file MRR in 14 of the 20 `k1` and
   `b` settings on dev and in 18 of 20 on test. It lowers Function Recall@10 in all 20 settings on test, from
   0.437 to 0.274 on average. Code in an issue names the functions involved, and BM25 uses those names.
-- `b = 0.25` is too weak a length normalisation. None of its 10 settings ranks in the top eight on dev, and all
-  rank 27th or lower of 40 on test.
+- `b` carries over and `k1` does not. The two best settings on both sets use `b = 0.5`, but they differ in `k1`.
+  The best setting on dev, `k1 = 0.5` with `b = 0.5`, ranks 24th of 40 on test. The best on test, `k1 = 1.5` with
+  `b = 0.5`, ranks 7th on dev. The tuned BM25 does worse on test because of its `k1`, not its `b`.
 - BM25 should not get the larger share of the fusion. With the default BM25, a dense weight of 0.3 is the worst
   in every row on both sets.
 
