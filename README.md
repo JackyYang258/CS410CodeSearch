@@ -7,7 +7,7 @@ on its own. `codeloc` takes the text of an issue and a git repository at a given
 ranked list of functions, classes and files to read. It compares four retrieval methods on 48 SWE-bench Lite
 issues. Everything runs locally and no LLM is called.
 
-The original project plan from October is in [docs/PLAN.md](docs/PLAN.md).
+The project plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Quick start
 

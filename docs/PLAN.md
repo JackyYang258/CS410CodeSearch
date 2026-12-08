@@ -70,7 +70,7 @@ Phase 3: Retrieval methods (C, by Nov 8)
 
 [ ] Hybrid retrieval. Method: Reciprocal Rank Fusion, k=60; weighted fusion as an alternative.
 
-[ ] Identifier-regex baseline. Method: extract backticked names, CamelCase and snake_case tokens, file paths; weight path matches higher.
+[ ] Identifier-regex baseline. Method: remove URLs; extract backticked names, function calls, dotted names, CamelCase and snake_case tokens; score each chunk by the distinct names it contains, plus one if it defines one of them.
 
 [ ] Tune BM25 k1 and b, the embedding model, and the RRF constant. Method: grid search on a separate small set; never on the evaluation set.
 
