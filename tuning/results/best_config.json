@@ -1,0 +1,11 @@
+{
+  "bm25": {
+    "strip_code": false,
+    "k1": 0.5,
+    "b": 0.5
+  },
+  "fusion": {
+    "rrf_k": 10,
+    "dense_weight": 0.8
+  }
+}
