@@ -72,7 +72,7 @@ Phase 3: Retrieval methods (C, by Nov 8)
 
 [ ] Identifier-regex baseline. Method: remove URLs; extract backticked names, function calls, dotted names, CamelCase and snake_case tokens; score each chunk by the distinct names it contains, plus one if it defines one of them.
 
-[ ] Tune BM25 k1 and b, the embedding model, and the RRF constant. Method: grid search on a separate small set; never on the evaluation set.
+[ ] Tune BM25 k1 and b, and the RRF constant. Method: grid search on a separate small set; never on the evaluation set.
 
 Phase 4: Evaluation (D, Nov 8 to Nov 22)
 

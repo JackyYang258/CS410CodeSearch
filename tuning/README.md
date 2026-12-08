@@ -1,8 +1,7 @@
 # Parameter tuning
 
 This folder tunes the parameters of `bm25` and `hybrid` that the main evaluation left at their defaults. It
-covers the tuning items in [docs/PLAN.md](../docs/PLAN.md) except the choice of embedding model, which would
-mean embedding every chunk again. The code here imports `codeloc` and does not change it.
+covers the tuning items in [docs/PLAN.md](../docs/PLAN.md). The code here imports `codeloc` and does not change it.
 
 ## What is tuned
 
