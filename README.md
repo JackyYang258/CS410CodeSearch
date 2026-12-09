@@ -7,7 +7,7 @@ on its own. `codeloc` takes the text of an issue and a git repository at a given
 ranked list of functions, classes and files to read. It compares four retrieval methods on 48 SWE-bench Lite
 issues. Everything runs locally and no LLM is called.
 
-The original project plan from October is in [docs/PLAN.md](docs/PLAN.md).
+The project plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Quick start
 
@@ -80,7 +80,9 @@ parse becomes a single module chunk.
 
 **Metrics.** A file is ranked by its best chunk. We report Recall@k and MRR for files and for functions. For each
 pair of methods we resample the instances 10,000 times and report a 95% interval for the mean difference. No
-parameter was tuned on these instances.
+parameter was tuned on these instances. We tuned BM25 and the fusion on 122 instances from the SWE-bench dev split,
+whose repositories do not overlap these. The tuned settings did not beat the defaults on the test set, so all
+results below use the defaults. See [tuning/](tuning/README.md).
 
 ## Results
 
