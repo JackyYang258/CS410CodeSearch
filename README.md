@@ -32,6 +32,21 @@ python -m codeloc search path/to/repo issue.txt --top 10
 python -m codeloc search path/to/repo issue.txt --commit v2.1 --method bm25 --no-tests
 ```
 
+`examples/issue.txt` is a real issue from the benchmark (psf__requests-2674). After `prepare`, this searches
+requests at the commit the issue was filed against. The fix is in `requests/adapters.py`:
+
+```bash
+python -m codeloc search data/repos/requests.git examples/issue.txt \
+    --commit 0be38a0c37c59c4b66ce908731da15b401655113 --method bm25 --no-tests --top 5
+```
+
+Only `dense` and `hybrid` (the default) use the embedding model. `identifier` and `bm25` build their index in
+seconds without it, so they are the quickest way to try the tool on a CPU. The first `dense` or `hybrid` search of
+a commit downloads the model and embeds its code once, and adds the embeddings to the cached index.
+
+The CLI reports a mistake in one line and exits with status 1, for example when the path is not a git repository,
+the commit or issue file does not exist, or the issue text is empty.
+
 Each output line is `rank  path:start-end  symbol`. A class or module range covers the whole definition, though
 the methods inside it are separate chunks.
 
