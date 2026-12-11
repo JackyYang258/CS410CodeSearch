@@ -42,6 +42,8 @@ def bm25_scores(index, issue):
 
 
 def dense_scores(index, issue):
+    if index.embeddings is None:
+        raise ValueError("this index was loaded with dense=False")
     return index.embeddings @ embed(QUERY_PREFIX + issue)
 
 
@@ -59,6 +61,9 @@ def hybrid_scores(index, issue):
 
 METHODS = {"identifier": identifier_scores, "bm25": bm25_scores,
            "dense": dense_scores, "hybrid": hybrid_scores}
+
+# Methods that need the embedding index (and so the embedding model)
+DENSE_METHODS = {"dense", "hybrid"}
 
 
 def search(index, issue, method="hybrid"):
